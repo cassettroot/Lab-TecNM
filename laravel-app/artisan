@@ -1,0 +1,120 @@
+#!/usr/bin/env php
+<?php
+
+define('LARAVEL_START', microtime(true));
+
+require __DIR__ . '/vendor/autoload.php';
+
+$app = require_once __DIR__ . '/bootstrap/app.php';
+$app->boot();
+
+$args = $argv;
+array_shift($args);
+$command = $args[0] ?? 'list';
+
+function parseOption(array $args, string $name, string $default): string
+{
+    foreach ($args as $i => $arg) {
+        if (str_starts_with($arg, "--{$name}=")) {
+            return substr($arg, strlen("--{$name}="));
+        }
+        if ($arg === "--{$name}" && isset($args[$i + 1])) {
+            return $args[$i + 1];
+        }
+    }
+    return $default;
+}
+
+switch ($command) {
+    case 'serve':
+        $host = parseOption($args, 'host', '0.0.0.0');
+        $port = parseOption($args, 'port', '5000');
+
+        \App\Services\BackupService::checkAndRunAutoBackup();
+
+        $localIp = \App\Services\DatabaseService::getLanIp();
+        echo "=============================================================\n";
+        echo "  LabKeep (Laravel) - Laboratorio ITMA II                    \n";
+        echo "  Servidor local:  http://127.0.0.1:{$port}                  \n";
+        echo "  Acceso en Red:   http://{$localIp}:{$port}                 \n";
+        echo "  Presiona Ctrl+C para detener el servidor.                  \n";
+        echo "=============================================================\n";
+
+        $phpBin = PHP_BINARY;
+        $publicDir = __DIR__ . DIRECTORY_SEPARATOR . 'public';
+        $serverScript = __DIR__ . DIRECTORY_SEPARATOR . 'server.php';
+        $cmd = sprintf(
+            '"%s" -S %s:%s -t "%s" "%s"',
+            $phpBin,
+            $host,
+            $port,
+            $publicDir,
+            $serverScript
+        );
+        passthru($cmd, $exitCode);
+        exit($exitCode);
+
+    case 'migrate':
+        $migration = require __DIR__ . '/database/migrations/2026_11_17_000001_create_labkeep_tables.php';
+        $migration->up();
+        echo "Migraciones ejecutadas correctamente sobre las bases SQLite de LabKeep.\n";
+        exit(0);
+
+    case 'route:list':
+        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $r) {
+            echo sprintf("%-14s %s\n", implode('|', $r['methods']), $r['uri']);
+        }
+        exit(0);
+
+    case 'db:optimize':
+        $res = \App\Services\DatabaseService::optimizeAllDatabases();
+        echo "Optimización SQLite completada:\n";
+        foreach ($res as $inv => $info) {
+            if (!($info['exists'] ?? false)) {
+                echo "  - {$inv}: no existe\n";
+            } else {
+                $kb = round(((int) ($info['size_bytes'] ?? 0)) / 1024, 1);
+                echo "  - {$inv}: OK (índices verificados, PRAGMA optimize, WAL checkpoint) [{$kb} KB]\n";
+            }
+        }
+        exit(0);
+
+    case 'health':
+        $report = \App\Services\DatabaseService::getHealthReport();
+        echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+        exit($report['status'] === 'ok' ? 0 : 1);
+
+    case 'cleanup':
+        $stats = \App\Services\DatabaseService::cleanupOrphanUploads();
+        echo "Limpieza completada:\n";
+        foreach ($stats['uploads'] ?? [] as $folder => $info) {
+            $kb = round(((int) ($info['freed_bytes'] ?? 0)) / 1024, 1);
+            echo "  - uploads/{$folder}: eliminados={$info['deleted']} ({$kb} KB liberados), conservados={$info['kept']}\n";
+        }
+        $auxCount = count($stats['sqlite_aux_deleted'] ?? []);
+        echo "  - temporales SQLite eliminados: {$auxCount}\n";
+        echo "  - vistas compiladas eliminadas: " . ($stats['views_cleared'] ?? 0) . "\n";
+        exit(0);
+
+    case 'view:clear':
+        $dir = storage_path('framework/views');
+        if (is_dir($dir)) {
+            foreach (glob($dir . DIRECTORY_SEPARATOR . '*.php') ?: [] as $f) {
+                @unlink($f);
+            }
+        }
+        echo "Vistas Blade compiladas eliminadas.\n";
+        exit(0);
+
+    default:
+        echo "LabKeep Laravel Artisan\n";
+        echo "Comandos disponibles:\n";
+        echo "  serve [--host=0.0.0.0] [--port=5000]   Inicia el servidor web Laravel\n";
+        echo "  migrate                                Inicializa/migra tablas en SQLite\n";
+        echo "  db:optimize                            Crea índices, optimiza SQLite y trunca diarios\n";
+        echo "  cleanup                                Elimina archivos/documentos huérfanos y *-wal/*-shm\n";
+        echo "  health                                 Muestra diagnóstico del servidor y BD en JSON\n";
+        echo "  route:list                             Lista todas las rutas API y web\n";
+        echo "  view:clear                             Limpia cache de vistas Blade\n";
+        exit(0);
+}

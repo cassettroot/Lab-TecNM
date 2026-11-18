@@ -1,0 +1,11 @@
+.php/
+.app_token
+*.db-wal
+*.db-shm
+*.db.temp
+*.db.bak
+laravel-app/.env
+laravel-app/storage/logs/*.log
+laravel-app/storage/framework/views/*.php
+laravel-app/storage/framework/cache/*.json
+laravel-app/vendor/composer/

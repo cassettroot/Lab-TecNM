@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0b0f19" />
+    </linearGradient>
+    <linearGradient id="flaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background container -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#334155" stroke-width="4" stroke-opacity="0.6" />
+
+  <!-- Accent glow circle -->
+  <circle cx="256" cy="270" r="140" fill="#0284c7" opacity="0.15" filter="url(#glow)" />
+
+  <!-- Laboratory Flask Outline and Neck -->
+  <!-- Neck -->
+  <rect x="232" y="104" width="48" height="96" rx="6" fill="#1e293b" stroke="url(#accentGrad)" stroke-width="12" />
+  <!-- Lip of flask -->
+  <rect x="220" y="94" width="72" height="18" rx="8" fill="url(#accentGrad)" />
+
+  <!-- Flask Body (Erlenmeyer shape) -->
+  <path d="M 232 190 
+           L 142 348 
+           C 126 376 146 412 178 412 
+           L 334 412 
+           C 366 412 386 376 370 348 
+           L 280 190 Z" 
+        fill="#0f172a" 
+        stroke="url(#accentGrad)" 
+        stroke-width="14" 
+        stroke-linejoin="round" />
+
+  <!-- Liquid inside flask -->
+  <path d="M 166 330 
+           Q 211 315 256 330 
+           T 346 330 
+           L 358 358 
+           C 370 380 354 402 330 402 
+           L 182 402 
+           C 158 402 142 380 154 358 Z" 
+        fill="url(#liquidGrad)" 
+        opacity="0.85" />
+
+  <!-- Liquid bubbles -->
+  <circle cx="210" cy="355" r="10" fill="#e0f2fe" opacity="0.75" />
+  <circle cx="256" cy="370" r="7" fill="#e0f2fe" opacity="0.6" />
+  <circle cx="295" cy="345" r="12" fill="#e0f2fe" opacity="0.8" />
+  <circle cx="270" cy="320" r="5" fill="#bae6fd" opacity="0.9" />
+  <circle cx="240" cy="275" r="8" fill="#38bdf8" opacity="0.7" />
+  <circle cx="265" cy="235" r="6" fill="#38bdf8" opacity="0.8" />
+
+  <!-- Flask glass highlight reflection -->
+  <path d="M 175 350 L 240 215" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.25" />
+</svg>
