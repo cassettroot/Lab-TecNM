@@ -103,11 +103,7 @@ class DatabaseService
             PDO::ATTR_TIMEOUT => 30,
         ]);
         try {
-            $pdo->exec('PRAGMA journal_mode = DELETE;');
-            $pdo->exec('PRAGMA synchronous = NORMAL;');
-            $pdo->exec('PRAGMA busy_timeout = 5000;');
-            $pdo->exec('PRAGMA foreign_keys = ON;');
-            $pdo->exec('PRAGMA temp_store = MEMORY;');
+            $pdo->exec('PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA temp_store = MEMORY;');
         } catch (\Throwable) {
         }
 
@@ -309,9 +305,25 @@ class DatabaseService
         if (self::$initialized && !$force) {
             return;
         }
-        self::$initialized = true;
 
         $baseDir = self::getBaseDir();
+        $stampFile = storage_path('framework/cache/db_schema_v2.stamp');
+        if (!$force && is_file($stampFile)) {
+            $allDbsPresent = true;
+            foreach (self::INVENTORY_DB_MAP as $dbFile) {
+                if (!is_file($baseDir . DIRECTORY_SEPARATOR . $dbFile)) {
+                    $allDbsPresent = false;
+                    break;
+                }
+            }
+            if ($allDbsPresent) {
+                self::$initialized = true;
+                return;
+            }
+        }
+
+        self::$initialized = true;
+
         foreach (self::INVENTORY_DB_MAP as $dbFile) {
             try {
                 $dbFullPath = $baseDir . DIRECTORY_SEPARATOR . $dbFile;
@@ -497,22 +509,35 @@ class DatabaseService
         )');
 
         $alters = [
-            'ALTER TABLE device_approvals ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP',
-            'ALTER TABLE users ADD COLUMN role TEXT DEFAULT "responsable"',
-            'ALTER TABLE users ADD COLUMN active INTEGER DEFAULT 1',
-            'ALTER TABLE users ADD COLUMN email TEXT',
-            'ALTER TABLE users ADD COLUMN assigned_labs TEXT DEFAULT "all"',
-            'ALTER TABLE change_requests ADD COLUMN approved_by TEXT',
-            'ALTER TABLE loans ADD COLUMN rejection_reason TEXT',
-            'ALTER TABLE loans ADD COLUMN rejection_date TEXT',
-            'ALTER TABLE loans ADD COLUMN control_mayor_notes TEXT',
-            'ALTER TABLE loans ADD COLUMN control_mayor_photo TEXT',
-            'ALTER TABLE loans ADD COLUMN return_notes TEXT',
+            'device_approvals' => [
+                'updated_at' => 'TEXT DEFAULT CURRENT_TIMESTAMP',
+            ],
+            'users' => [
+                'role' => 'TEXT DEFAULT "responsable"',
+                'active' => 'INTEGER DEFAULT 1',
+                'email' => 'TEXT',
+                'assigned_labs' => 'TEXT DEFAULT "all"',
+            ],
+            'change_requests' => [
+                'approved_by' => 'TEXT',
+            ],
+            'loans' => [
+                'rejection_reason' => 'TEXT',
+                'rejection_date' => 'TEXT',
+                'control_mayor_notes' => 'TEXT',
+                'control_mayor_photo' => 'TEXT',
+                'return_notes' => 'TEXT',
+            ],
         ];
-        foreach ($alters as $sql) {
-            try {
-                $pdo->exec($sql);
-            } catch (\Throwable) {
+        foreach ($alters as $table => $cols) {
+            $existingCols = self::tableColumns($pdo, $table);
+            foreach ($cols as $col => $definition) {
+                if (!in_array($col, $existingCols, true)) {
+                    try {
+                        $pdo->exec("ALTER TABLE {$table} ADD COLUMN {$col} {$definition}");
+                    } catch (\Throwable) {
+                    }
+                }
             }
         }
 
@@ -537,6 +562,12 @@ class DatabaseService
 
         self::seedConsultaDefaults($pdo);
         self::ensureIndexes($pdo);
+
+        $stampDir = dirname($stampFile);
+        if (!is_dir($stampDir)) {
+            @mkdir($stampDir, 0775, true);
+        }
+        @file_put_contents($stampFile, (string) time());
     }
 
     public static function ensureIndexes(PDO $pdo): void
@@ -714,6 +745,11 @@ class DatabaseService
                     $stats['views_cleared']++;
                 }
             }
+        }
+
+        $stampFile = storage_path('framework/cache/db_schema_v2.stamp');
+        if (is_file($stampFile)) {
+            @unlink($stampFile);
         }
 
         return $stats;

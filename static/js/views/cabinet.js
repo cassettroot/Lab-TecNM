@@ -256,7 +256,7 @@ window.openCabinetShelfModal = function(loc) {
                     return `
                     <div class="py-3 flex items-center justify-between gap-4 hover:bg-white/5 rounded-2xl px-3 transition">
                         <div class="flex items-center gap-3 min-w-0">
-                            ${s.image_path ? `<img src="${s.image_path}" class="w-12 h-12 rounded-xl object-cover glass-card border border-white/10 shrink-0">` : `<div class="w-12 h-12 rounded-xl glass-card border border-white/10 flex items-center justify-center text-teal-400 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`}
+                            ${s.image_path ? `<img src="${s.image_path}" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover glass-card border border-white/10 shrink-0">` : `<div class="w-12 h-12 rounded-xl glass-card border border-white/10 flex items-center justify-center text-teal-400 shrink-0"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`}
                             <div class="min-w-0">
                                 <a href="${linkHref}" onclick="document.getElementById('cabinet-modal').remove()" class="font-extrabold text-white text-xs sm:text-sm hover:text-teal-300 transition truncate block">${s.name}</a>
                                 <div class="text-3xs text-slate-400 truncate mt-0.5">

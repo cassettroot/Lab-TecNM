@@ -4,8 +4,6 @@
    Modo Oscuro por defecto (Technical Obsidian) y Modo Claro (Lab Cleanroom)
    ========================================================================== */
 
-@import url('/fonts/fonts.css');
-
 :root {
     /* MODO OSCURO POR DEFECTO (Technical Obsidian) */
     --app-bg: #090d14;

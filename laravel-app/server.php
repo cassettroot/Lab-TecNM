@@ -52,10 +52,36 @@ if ($candidatePath !== null) {
             'woff2' => 'font/woff2',
             'ttf' => 'font/ttf',
         ];
+        $mtime = @filemtime($realCandidate) ?: 0;
+        $size = (int) (@filesize($realCandidate) ?: 0);
+        $etag = sprintf('"%x-%x"', $mtime, $size);
+
+        $isLongCached = str_starts_with($uri, '/vendor/')
+            || str_starts_with($uri, '/static/vendor/')
+            || str_starts_with($uri, '/fonts/')
+            || str_starts_with($uri, '/static/fonts/')
+            || str_starts_with($uri, '/img/')
+            || str_starts_with($uri, '/static/img/')
+            || str_starts_with($uri, '/uploads/')
+            || str_starts_with($uri, '/static/uploads/');
+
+        $cacheControl = $isLongCached ? 'public, max-age=86400' : 'public, no-cache';
+        header('Cache-Control: ' . $cacheControl);
+        header('ETag: ' . $etag);
+        if ($mtime > 0) {
+            header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+        }
+        header('X-Content-Type-Options: nosniff');
+
+        $ifNoneMatch = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+        if ($ifNoneMatch !== '' && ($ifNoneMatch === $etag || $ifNoneMatch === 'W/' . $etag)) {
+            http_response_code(304);
+            return true;
+        }
+
         $mime = $mimeMap[$ext] ?? (@mime_content_type($realCandidate) ?: 'application/octet-stream');
         header('Content-Type: ' . $mime);
-        header('Content-Length: ' . filesize($realCandidate));
-        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . $size);
         readfile($realCandidate);
         return true;
     }

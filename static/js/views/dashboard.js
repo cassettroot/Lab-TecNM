@@ -13,7 +13,7 @@ async function renderDashboard(container) {
                 fetch('/api/substances').then(r => r.json()),
                 fetch('/api/chemical-materials').then(r => r.json()),
                 fetch('/api/didactic-materials').then(r => r.json()),
-                fetch('/api/history').then(r => r.json())
+                fetch('/api/history?limit=10').then(r => r.json())
             ]);
 
             const substances = subRes.data || [];
@@ -167,7 +167,7 @@ async function renderDashboard(container) {
             // Dashboard para Oficina o Sistemas
             const [matsRes, histRes, loansRes] = await Promise.all([
                 fetch('/api/chemical-materials').then(r => r.json()),
-                fetch('/api/history').then(r => r.json()),
+                fetch('/api/history?limit=10').then(r => r.json()),
                 fetch('/api/loans').then(r => r.json())
             ]);
 

@@ -115,7 +115,7 @@ async function renderDidacticMaterialsList(container) {
                         <td class="py-4 px-5">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-400 overflow-hidden shrink-0 border border-white/10 shadow-sm">
-                                    ${d.image_path ? `<img src="${d.image_path}" class="w-full h-full object-cover">` : `<i data-lucide="graduation-cap" class="w-4 h-4 text-teal-400"></i>`}
+                                    ${d.image_path ? `<img src="${d.image_path}" loading="lazy" decoding="async" class="w-full h-full object-cover">` : `<i data-lucide="graduation-cap" class="w-4 h-4 text-teal-400"></i>`}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <a href="#/didactic-materials/${d.id}" class="text-xs sm:text-sm font-black text-white hover:text-teal-300 transition block truncate leading-tight">${d.name}</a>

@@ -130,7 +130,7 @@ async function renderHistoryView(container) {
                                     for (const [k, v] of Object.entries(item)) {
                                         const isImageUrl = typeof v === 'string' && (v.match(/\.(jpeg|jpg|png|gif|webp)$/i) || v.startsWith('/static/uploads/'));
                                         if (isImageUrl) {
-                                            imgHtml += `<a href="${v}" target="_blank" title="Ver imagen: ${k}"><img src="${v}" class="w-8 h-8 rounded-lg object-cover border border-white/10 shadow-sm hover:scale-105 transition shrink-0 ml-1"></a>`;
+                                            imgHtml += `<a href="${v}" target="_blank" title="Ver imagen: ${k}"><img src="${v}" loading="lazy" decoding="async" class="w-8 h-8 rounded-lg object-cover border border-white/10 shadow-sm hover:scale-105 transition shrink-0 ml-1"></a>`;
                                         } else if (k === 'name' || k === 'nombre') {
                                             mainName = `<span class="font-black block text-xs">${v}</span>`;
                                         } else {
@@ -197,7 +197,7 @@ async function renderHistoryView(container) {
                     valHtml = `
                         <div class="flex items-center gap-2">
                             <a href="${h.new_value}" target="_blank" class="block w-9 h-9 rounded-xl overflow-hidden border border-white/10 hover:opacity-80 transition shrink-0 shadow-sm" title="Ver Evidencia">
-                                <img src="${h.new_value}" class="w-full h-full object-cover" />
+                                <img src="${h.new_value}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                             </a>
                             <span class="text-3xs text-emerald-400 font-black">📸 Evidencia de Entrega</span>
                         </div>

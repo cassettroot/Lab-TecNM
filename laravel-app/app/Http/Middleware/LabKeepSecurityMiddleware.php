@@ -26,6 +26,14 @@ class LabKeepSecurityMiddleware
             return $this->addSecurityAndCorsHeaders($request, $authResponse);
         }
 
+        $path = $request->getPathInfo();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            csrf_token();
+            if (!str_starts_with($path, '/api/auth/login') && !str_starts_with($path, '/api/auth/logout') && !str_starts_with($path, '/api/auth/status')) {
+                @session_write_close();
+            }
+        }
+
         $response = $next($request);
         return $this->addSecurityAndCorsHeaders($request, $response);
     }
@@ -163,6 +171,8 @@ class LabKeepSecurityMiddleware
             $userData = DatabaseService::getUserByUsername((string) $_SESSION['user']);
             if ($userData) {
                 $userLoggedIn = true;
+                $_SESSION['user_role'] = $userData['role'] ?? 'responsable';
+                $_SESSION['role'] = $_SESSION['user_role'];
             } else {
                 unset($_SESSION['user'], $_SESSION['user_role'], $_SESSION['role']);
             }

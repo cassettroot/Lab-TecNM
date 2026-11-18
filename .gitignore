@@ -7,5 +7,5 @@
 laravel-app/.env
 laravel-app/storage/logs/*.log
 laravel-app/storage/framework/views/*.php
-laravel-app/storage/framework/cache/*.json
+laravel-app/storage/framework/cache/*
 laravel-app/vendor/composer/

@@ -568,7 +568,6 @@ async function renderSubstancesList(container) {
     document.getElementById('filter-state')?.addEventListener('change', fetchAndRender);
     document.getElementById('filter-completeness')?.addEventListener('change', fetchAndRender);
     document.getElementById('filter-risk')?.addEventListener('change', fetchAndRender);
-    document.getElementById('filter-location')?.addEventListener('input', fetchAndRender);
     document.getElementById('filter-added-recent')?.addEventListener('change', fetchAndRender);
 
     fetchAndRender();
@@ -589,6 +588,7 @@ function getSubstanceMainImage(s) {
 
 function renderSubstancesBlock(items, mode) {
     const f = state.substancesFilters || {};
+    const today = new Date();
     if (mode === 'list') {
         return `
             <div class="glass-table-container">
@@ -609,7 +609,6 @@ function renderSubstancesBlock(items, mode) {
                         </thead>
                         <tbody class="divide-y divide-white/5 font-medium">
                             ${items.map((s, idx) => {
-                                const today = new Date();
                                 const cardImage = getSubstanceMainImage(s);
                                 let expBadge = `<span class="text-slate-300 font-semibold">${s.expiration_date || 'N/D'}</span>`;
                                 if (s.expiration_date === 'Sin caducidad' || s.expiration_date === 'No aplica') {
@@ -645,7 +644,7 @@ function renderSubstancesBlock(items, mode) {
                                         <td class="sub-col-main py-4 px-6">
                                             <div class="flex items-center gap-3">
                                                 <div class="w-12 h-12 rounded-2xl bg-slate-900/80 flex items-center justify-center text-slate-400 overflow-hidden border border-white/10 shrink-0 shadow-sm ${cardImage ? 'cursor-pointer hover:border-teal-400 transition' : ''}" ${cardImage ? `onclick="openImageViewer('${cardImage}', '${(s.name || '').replace(/'/g, "\\'")}')" title="Haz clic para ver foto en tamaño completo"` : ''}>
-                                                    ${cardImage ? `<img src="${cardImage}" class="w-full h-full object-cover">` : `<i data-lucide="flask-conical" class="w-6 h-6 text-teal-400"></i>`}
+                                                    ${cardImage ? `<img src="${cardImage}" loading="lazy" decoding="async" class="w-full h-full object-cover">` : `<i data-lucide="flask-conical" class="w-6 h-6 text-teal-400"></i>`}
                                                 </div>
                                                 <div class="flex-1 min-w-0">
                                                     <a href="#/substances/${s.id}" class="text-xs sm:text-sm font-black text-white hover:text-teal-400 transition block truncate sm:whitespace-normal">${s.name}</a>
@@ -711,7 +710,6 @@ function renderSubstancesBlock(items, mode) {
         return `
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 ${items.map(s => {
-                    const today = new Date();
                     let expBadge = '';
                     if (s.expiration_date === 'Sin caducidad' || s.expiration_date === 'No aplica') {
                         expBadge = `<span class="absolute top-3 left-3 bg-sky-500 text-white font-black text-3xs uppercase tracking-wider px-3 py-1 rounded-xl shadow-lg border border-sky-300 z-10">Sin Caducidad</span>`;
@@ -1217,7 +1215,7 @@ function renderQRBatchModalDOM() {
                 <label class="flex items-center gap-3.5 cursor-pointer flex-1 min-w-0 w-full sm:w-auto">
                     <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleQRItemSelection(${s.id})" class="w-5 h-5 rounded-md border-slate-400 dark:border-slate-700 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 focus:ring-teal-500 shrink-0 cursor-pointer">
                     ${s.qr_path ? `
-                        <img src="${s.qr_path}" class="w-11 h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white object-contain p-0.5 shrink-0 shadow-sm">
+                        <img src="${s.qr_path}" loading="lazy" decoding="async" class="w-11 h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white object-contain p-0.5 shrink-0 shadow-sm">
                     ` : `
                         <div class="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 text-xs font-bold shrink-0">
                             <i data-lucide="qr-code" class="w-5 h-5"></i>

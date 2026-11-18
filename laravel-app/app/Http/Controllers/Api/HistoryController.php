@@ -16,6 +16,7 @@ class HistoryController extends Controller
         $recordId = trim((string) $request->query('record_id', ''));
         $action = trim((string) $request->query('action', ''));
         $userResponsible = trim((string) $request->query('user_responsible', ''));
+        $limit = (int) $request->query('limit', '0');
 
         $pdo = DatabaseService::getConnection();
         $query = 'SELECT * FROM change_history WHERE 1=1';
@@ -39,6 +40,9 @@ class HistoryController extends Controller
         }
 
         $query .= ' ORDER BY timestamp DESC, id DESC';
+        if ($limit > 0) {
+            $query .= ' LIMIT ' . min($limit, 5000);
+        }
         $stmt = $pdo->prepare($query);
         $stmt->execute($params);
 

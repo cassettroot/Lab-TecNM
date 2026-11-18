@@ -12,13 +12,14 @@
 
     <!-- Librerías Locales Offline -->
     <script src="/vendor/lucide.min.js"></script>
-    <script src="/vendor/exceljs.min.js"></script>
-    <script src="/vendor/html5-qrcode.min.js"></script>
-    <script src="/vendor/qrcode.min.js"></script>
-    <script src="/vendor/html2pdf.bundle.min.js"></script>
-    <script src="/vendor/xlsx.full.min.js"></script>
+    <script src="/vendor/exceljs.min.js" defer></script>
+    <script src="/vendor/html5-qrcode.min.js" defer></script>
+    <script src="/vendor/qrcode.min.js" defer></script>
+    <script src="/vendor/html2pdf.bundle.min.js" defer></script>
+    <script src="/vendor/xlsx.full.min.js" defer></script>
 
-    <!-- Sistema de Diseño Técnico Limpio -->
+    <!-- Fuentes y Sistema de Diseño Técnico Limpio -->
+    <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="h-screen flex overflow-hidden relative">

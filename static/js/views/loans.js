@@ -717,7 +717,7 @@ function renderLoansTable() {
         const photoHtml = loan.return_photo_path ? `
             <div class="space-y-1">
                 <button type="button" onclick="openImageLightbox('${loan.return_photo_path}', 'Evidencia en Estante - Préstamo #${loan.id}')" class="block w-14 h-14 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-emerald-400 hover:scale-105 transition-all duration-200 shadow-md group relative bg-slate-900 shrink-0" title="Haz clic para ampliar la evidencia">
-                    <img src="${loan.return_photo_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-200" />
+                    <img src="${loan.return_photo_path}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition duration-200" />
                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">🔍</div>
                 </button>
                 ${loan.return_notes ? `<div class="text-3xs text-slate-300 font-medium max-w-[140px] italic line-clamp-2 leading-tight">"${loan.return_notes}"</div>` : ''}

@@ -122,7 +122,7 @@ function router() {
         '#/didactic-materials',
         '#/equipos',
         '#/scan-qr',
-        '#/warehouse',
+        '#/cabinet',
         '#/loans',
         '#/settings',
         '#/sga-labels'
@@ -397,162 +397,175 @@ document.addEventListener('keydown', (e) => {
 // ── Sincronización Automática en Tiempo Real para la Web ───────────
 let _lastSyncState = { pending_count: -1, total_max_id: -1, last_pending_id: -1, loans_pending_count: -1, last_loan_id: -1, last_loan_activity: '', last_loan_status: '', total_notifications_count: -1 };
 let _latestSyncData = null;
+let _syncInFlight = false;
 
-function initRealtimeSync() {
-    setInterval(async () => {
-        try {
-            const res = await originalFetch('/api/sync/status').then(r => r.json());
-            if (res.status === 'success') {
-                _latestSyncData = res;
-                const { 
-                    pending_count, 
-                    total_max_id, 
-                    last_pending_id, 
-                    loans_pending_count, 
-                    global_loans_pending_count,
-                    devices_pending_count = 0,
-                    total_notifications_count = 0,
-                    counts_by_lab = {},
-                    last_loan_id, 
-                    latest_loan_info,
-                    global_latest_loan_info 
-                } = res;
+async function pollRealtimeSync() {
+    if (document.hidden || _syncInFlight) return;
+    _syncInFlight = true;
+    try {
+        const res = await originalFetch('/api/sync/status').then(r => r.json());
+        if (res.status === 'success') {
+            _latestSyncData = res;
+            const {
+                pending_count,
+                total_max_id,
+                last_pending_id,
+                loans_pending_count,
+                global_loans_pending_count,
+                devices_pending_count = 0,
+                total_notifications_count = 0,
+                counts_by_lab = {},
+                last_loan_id,
+                latest_loan_info,
+                global_latest_loan_info
+            } = res;
 
-                const effectiveLoansPending = global_loans_pending_count !== undefined ? global_loans_pending_count : loans_pending_count;
-                const effectiveTotalBadges = total_notifications_count !== undefined ? total_notifications_count : (pending_count + effectiveLoansPending + devices_pending_count);
-                const effectiveLatestLoan = global_latest_loan_info || latest_loan_info;
-                
-                // Actualizar insignias de préstamos en el menú lateral
-                const loansDot = document.getElementById('loans-badge-dot');
-                const loansBadge = document.getElementById('loans-badge-count');
-                if (loansDot && loansBadge) {
-                    if (effectiveLoansPending > 0) {
-                        loansDot.classList.remove('hidden');
-                        loansBadge.classList.remove('hidden');
-                        loansBadge.textContent = effectiveLoansPending > 9 ? '9+' : effectiveLoansPending;
+            const effectiveLoansPending = global_loans_pending_count !== undefined ? global_loans_pending_count : loans_pending_count;
+            const effectiveTotalBadges = total_notifications_count !== undefined ? total_notifications_count : (pending_count + effectiveLoansPending + devices_pending_count);
+            const effectiveLatestLoan = global_latest_loan_info || latest_loan_info;
+
+            // Actualizar insignias de préstamos en el menú lateral
+            const loansDot = document.getElementById('loans-badge-dot');
+            const loansBadge = document.getElementById('loans-badge-count');
+            if (loansDot && loansBadge) {
+                if (effectiveLoansPending > 0) {
+                    loansDot.classList.remove('hidden');
+                    loansBadge.classList.remove('hidden');
+                    loansBadge.textContent = effectiveLoansPending > 9 ? '9+' : effectiveLoansPending;
+                } else {
+                    loansDot.classList.add('hidden');
+                    loansBadge.classList.add('hidden');
+                }
+            }
+
+            // Actualizar insignia superior del header y de la barra lateral
+            const headerBadge = document.getElementById('header-notification-badge');
+            const headerDropdownBadge = document.getElementById('header-dropdown-badge');
+            const badgeDesktop = document.getElementById('nav-notification-badge');
+            const badgeMobile = document.getElementById('mobile-notification-badge');
+
+            const badgeText = effectiveTotalBadges > 99 ? '99+' : effectiveTotalBadges;
+            const isBadgeVisible = effectiveTotalBadges > 0;
+
+            if (headerBadge) {
+                headerBadge.textContent = badgeText;
+                headerBadge.classList.toggle('hidden', !isBadgeVisible);
+            }
+            if (headerDropdownBadge) {
+                headerDropdownBadge.textContent = `${effectiveTotalBadges} pendiente${effectiveTotalBadges === 1 ? '' : 's'}`;
+            }
+            if (badgeDesktop) {
+                badgeDesktop.textContent = badgeText;
+                badgeDesktop.classList.toggle('hidden', !isBadgeVisible);
+            }
+            if (badgeMobile) {
+                badgeMobile.textContent = badgeText;
+                badgeMobile.classList.toggle('hidden', !isBadgeVisible);
+            }
+            const mobNavBadge = document.getElementById('mob-nav-notif-badge');
+            if (mobNavBadge) {
+                mobNavBadge.textContent = badgeText;
+                mobNavBadge.classList.toggle('hidden', !isBadgeVisible);
+            }
+
+            // Actualizar contadores del menú rápido de la cabecera
+            const chemStat = document.getElementById('hdr-stat-chem');
+            const sisStat = document.getElementById('hdr-stat-sis');
+            const ofcStat = document.getElementById('hdr-stat-ofc');
+            if (chemStat) chemStat.textContent = counts_by_lab?.inventario?.pending || 0;
+            if (sisStat) sisStat.textContent = counts_by_lab?.sistemas?.pending || 0;
+            if (ofcStat) ofcStat.textContent = counts_by_lab?.oficina?.pending || 0;
+
+            if (_lastSyncState.pending_count === -1) {
+                _lastSyncState = {
+                    pending_count,
+                    total_max_id,
+                    last_pending_id,
+                    loans_pending_count: effectiveLoansPending,
+                    last_loan_id,
+                    last_loan_activity: effectiveLatestLoan?.last_activity || '',
+                    last_loan_status: effectiveLatestLoan?.status || '',
+                    total_notifications_count: effectiveTotalBadges
+                };
+                return;
+            }
+
+            const hasNewRequest = last_pending_id > (_lastSyncState.last_pending_id || 0);
+            const hasInventoryChange = total_max_id !== _lastSyncState.total_max_id;
+            const hasLoanChange = (effectiveLoansPending !== _lastSyncState.loans_pending_count) ||
+                                  (last_loan_id && last_loan_id > (_lastSyncState.last_loan_id || 0)) ||
+                                  (effectiveLatestLoan && (
+                                      effectiveLatestLoan.last_activity !== _lastSyncState.last_loan_activity ||
+                                      effectiveLatestLoan.status !== _lastSyncState.last_loan_status
+                                  ));
+
+            if (hasNewRequest || hasInventoryChange || hasLoanChange) {
+                _lastSyncState = {
+                    pending_count,
+                    total_max_id,
+                    last_pending_id,
+                    loans_pending_count: effectiveLoansPending,
+                    last_loan_id,
+                    last_loan_activity: effectiveLatestLoan?.last_activity || '',
+                    last_loan_status: effectiveLatestLoan?.status || '',
+                    total_notifications_count: effectiveTotalBadges
+                };
+
+                if (typeof showToast === 'function') {
+                    if (hasLoanChange && effectiveLatestLoan) {
+                        const st = effectiveLatestLoan.status;
+                        const labTag = effectiveLatestLoan.inventory_name ? `[${effectiveLatestLoan.inventory_name}] ` : '';
+                        if (st === 'Pendiente Aprobación Admin') showToast(`⏳ ${labTag}Solicitud de préstamo: ${effectiveLatestLoan.item_name}`, 'info');
+                        else if (st === 'Prestado') showToast(`🟢 ${labTag}Préstamo aprobado: ${effectiveLatestLoan.item_name}`, 'success');
+                        else if (st === 'Pendiente Verificación Admin') showToast(`📷 ${labTag}Evidencia de devolución enviada: ${effectiveLatestLoan.item_name}`, 'info');
+                        else if (st === 'Devuelto') showToast(`✅ ${labTag}Devolución concluida: ${effectiveLatestLoan.item_name}`, 'success');
+                        else if (st === 'Requiere Atención') showToast(`⚠️ ${labTag}Devolución con observación: ${effectiveLatestLoan.item_name}`, 'warning');
+                        else if (st === 'Rechazado') showToast(`✕ ${labTag}Solicitud rechazada: ${effectiveLatestLoan.item_name}`, 'error');
+                        else if (st === 'Control Mayor') showToast(`🏛️ ${labTag}Concluido bajo Control Mayor: ${effectiveLatestLoan.item_name}`, 'info');
+                        else showToast(`🤝 ${labTag}Actualización en Préstamos`, 'info');
+                    } else if (hasNewRequest) {
+                        showToast('🔔 Nueva solicitud de cambio registrada en inventario', 'info');
                     } else {
-                        loansDot.classList.add('hidden');
-                        loansBadge.classList.add('hidden');
+                        showToast('🔄 Cambios aplicados en el inventario', 'info');
                     }
                 }
 
-                // Actualizar insignia superior del header y de la barra lateral
-                const headerBadge = document.getElementById('header-notification-badge');
-                const headerDropdownBadge = document.getElementById('header-dropdown-badge');
-                const badgeDesktop = document.getElementById('nav-notification-badge');
-                const badgeMobile = document.getElementById('mobile-notification-badge');
-
-                const badgeText = effectiveTotalBadges > 99 ? '99+' : effectiveTotalBadges;
-                const isBadgeVisible = effectiveTotalBadges > 0;
-
-                if (headerBadge) {
-                    headerBadge.textContent = badgeText;
-                    headerBadge.classList.toggle('hidden', !isBadgeVisible);
-                }
-                if (headerDropdownBadge) {
-                    headerDropdownBadge.textContent = `${effectiveTotalBadges} pendiente${effectiveTotalBadges === 1 ? '' : 's'}`;
-                }
-                if (badgeDesktop) {
-                    badgeDesktop.textContent = badgeText;
-                    badgeDesktop.classList.toggle('hidden', !isBadgeVisible);
-                }
-                if (badgeMobile) {
-                    badgeMobile.textContent = badgeText;
-                    badgeMobile.classList.toggle('hidden', !isBadgeVisible);
-                }
-                const mobNavBadge = document.getElementById('mob-nav-notif-badge');
-                if (mobNavBadge) {
-                    mobNavBadge.textContent = badgeText;
-                    mobNavBadge.classList.toggle('hidden', !isBadgeVisible);
+                // Si el dropdown rápido está abierto, refrescar su lista
+                const dd = document.getElementById('header-notifications-dropdown');
+                if (dd && !dd.classList.contains('hidden')) {
+                    window.populateNotificationsDropdown();
                 }
 
-                // Actualizar contadores del menú rápido de la cabecera
-                const chemStat = document.getElementById('hdr-stat-chem');
-                const sisStat = document.getElementById('hdr-stat-sis');
-                const ofcStat = document.getElementById('hdr-stat-ofc');
-                if (chemStat) chemStat.textContent = counts_by_lab?.inventario?.pending || 0;
-                if (sisStat) sisStat.textContent = counts_by_lab?.sistemas?.pending || 0;
-                if (ofcStat) ofcStat.textContent = counts_by_lab?.oficina?.pending || 0;
-
-                if (_lastSyncState.pending_count === -1) {
-                    _lastSyncState = { 
-                        pending_count, 
-                        total_max_id, 
-                        last_pending_id, 
-                        loans_pending_count: effectiveLoansPending, 
-                        last_loan_id,
-                        last_loan_activity: effectiveLatestLoan?.last_activity || '',
-                        last_loan_status: effectiveLatestLoan?.status || '',
-                        total_notifications_count: effectiveTotalBadges
-                    };
-                    return;
-                }
-
-                const hasNewRequest = last_pending_id > (_lastSyncState.last_pending_id || 0);
-                const hasInventoryChange = total_max_id !== _lastSyncState.total_max_id;
-                const hasLoanChange = (effectiveLoansPending !== _lastSyncState.loans_pending_count) || 
-                                      (last_loan_id && last_loan_id > (_lastSyncState.last_loan_id || 0)) ||
-                                      (effectiveLatestLoan && (
-                                          effectiveLatestLoan.last_activity !== _lastSyncState.last_loan_activity ||
-                                          effectiveLatestLoan.status !== _lastSyncState.last_loan_status
-                                      ));
-
-                if (hasNewRequest || hasInventoryChange || hasLoanChange) {
-                    _lastSyncState = { 
-                        pending_count, 
-                        total_max_id, 
-                        last_pending_id, 
-                        loans_pending_count: effectiveLoansPending, 
-                        last_loan_id,
-                        last_loan_activity: effectiveLatestLoan?.last_activity || '',
-                        last_loan_status: effectiveLatestLoan?.status || '',
-                        total_notifications_count: effectiveTotalBadges
-                    };
-
-                    if (typeof showToast === 'function') {
-                        if (hasLoanChange && effectiveLatestLoan) {
-                            const st = effectiveLatestLoan.status;
-                            const labTag = effectiveLatestLoan.inventory_name ? `[${effectiveLatestLoan.inventory_name}] ` : '';
-                            if (st === 'Pendiente Aprobación Admin') showToast(`⏳ ${labTag}Solicitud de préstamo: ${effectiveLatestLoan.item_name}`, 'info');
-                            else if (st === 'Prestado') showToast(`🟢 ${labTag}Préstamo aprobado: ${effectiveLatestLoan.item_name}`, 'success');
-                            else if (st === 'Pendiente Verificación Admin') showToast(`📷 ${labTag}Evidencia de devolución enviada: ${effectiveLatestLoan.item_name}`, 'info');
-                            else if (st === 'Devuelto') showToast(`✅ ${labTag}Devolución concluida: ${effectiveLatestLoan.item_name}`, 'success');
-                            else if (st === 'Requiere Atención') showToast(`⚠️ ${labTag}Devolución con observación: ${effectiveLatestLoan.item_name}`, 'warning');
-                            else if (st === 'Rechazado') showToast(`✕ ${labTag}Solicitud rechazada: ${effectiveLatestLoan.item_name}`, 'error');
-                            else if (st === 'Control Mayor') showToast(`🏛️ ${labTag}Concluido bajo Control Mayor: ${effectiveLatestLoan.item_name}`, 'info');
-                            else showToast(`🤝 ${labTag}Actualización en Préstamos`, 'info');
-                        } else if (hasNewRequest) {
-                            showToast('🔔 Nueva solicitud de cambio registrada en inventario', 'info');
-                        } else {
-                            showToast('🔄 Cambios aplicados en el inventario', 'info');
-                        }
-                    }
-
-                    // Si el dropdown rápido está abierto, refrescar su lista
-                    const dd = document.getElementById('header-notifications-dropdown');
-                    if (dd && !dd.classList.contains('hidden')) {
-                        window.populateNotificationsDropdown();
-                    }
-
-                    // Actualización automática de vistas en la web
-                    if (state.activeRoute === '#/loans' && typeof window.loadLoansData === 'function') {
-                        window.loadLoansData();
-                    } else if (state.activeRoute === '#/notifications' && typeof window.fetchAndRenderNotifications === 'function') {
-                        window.fetchAndRenderNotifications();
-                    } else if (!state.activeRoute || state.activeRoute === '#' || state.activeRoute === '#/' || state.activeRoute === '#/home') {
-                        const mainEl = document.getElementById('main-content');
-                        if (mainEl && typeof renderHomeView === 'function') renderHomeView(mainEl);
-                    } else if (state.activeRoute.includes('#/substances') || state.activeRoute.includes('#/chemical-materials') || state.activeRoute.includes('#/didactic-materials') || state.activeRoute.includes('#/cards') || state.activeRoute.includes('#/table')) {
-                        const activeInput = document.activeElement;
-                        const isTyping = activeInput && (activeInput.tagName === 'INPUT' || activeInput.tagName === 'TEXTAREA');
-                        if (!isTyping && typeof router === 'function') {
-                            router();
-                        }
+                // Actualización automática de vistas en la web
+                if (state.activeRoute === '#/loans' && typeof window.loadLoansData === 'function') {
+                    window.loadLoansData();
+                } else if (state.activeRoute === '#/notifications' && typeof window.fetchAndRenderNotifications === 'function') {
+                    window.fetchAndRenderNotifications();
+                } else if (!state.activeRoute || state.activeRoute === '#' || state.activeRoute === '#/' || state.activeRoute === '#/home') {
+                    const mainEl = document.getElementById('main-content');
+                    if (mainEl && typeof renderHomeView === 'function') renderHomeView(mainEl);
+                } else if (state.activeRoute.includes('#/substances') || state.activeRoute.includes('#/chemical-materials') || state.activeRoute.includes('#/didactic-materials') || state.activeRoute.includes('#/cards') || state.activeRoute.includes('#/table')) {
+                    const activeInput = document.activeElement;
+                    const isTyping = activeInput && (activeInput.tagName === 'INPUT' || activeInput.tagName === 'TEXTAREA');
+                    if (!isTyping && typeof router === 'function') {
+                        router();
                     }
                 }
             }
-        } catch (e) {}
-    }, 2000);
+        }
+    } catch (e) {} finally {
+        _syncInFlight = false;
+    }
+}
+
+function initRealtimeSync() {
+    pollRealtimeSync();
+    setInterval(pollRealtimeSync, 5000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            pollRealtimeSync();
+        }
+    });
 }
 
 window.populateNotificationsDropdown = async function() {

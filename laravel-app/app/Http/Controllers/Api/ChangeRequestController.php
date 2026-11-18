@@ -215,8 +215,10 @@ class ChangeRequestController extends Controller
                 $ud = $this->getCurrentUserData();
                 if ($ud && !empty($ud['role'])) {
                     $userRole = strtolower((string) $ud['role']);
-                    $_SESSION['role'] = $ud['role'];
-                    $_SESSION['user_role'] = $ud['role'];
+                    if (session_status() === PHP_SESSION_ACTIVE) {
+                        $_SESSION['role'] = $ud['role'];
+                        $_SESSION['user_role'] = $ud['role'];
+                    }
                 }
             }
 

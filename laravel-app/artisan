@@ -43,6 +43,9 @@ switch ($command) {
         $phpBin = PHP_BINARY;
         $publicDir = __DIR__ . DIRECTORY_SEPARATOR . 'public';
         $serverScript = __DIR__ . DIRECTORY_SEPARATOR . 'server.php';
+        if (DIRECTORY_SEPARATOR === '/' && getenv('PHP_CLI_SERVER_WORKERS') === false) {
+            putenv('PHP_CLI_SERVER_WORKERS=4');
+        }
         $cmd = sprintf(
             '"%s" -S %s:%s -t "%s" "%s"',
             $phpBin,
