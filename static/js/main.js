@@ -669,44 +669,8 @@ window.populateNotificationsDropdown = async function() {
     }
 };
 
-// ── Motor Ambiental Ultra-Optimizado (Orbes Multicolor Fluidos + Estrellas 60FPS) ───────────
-let _ambientLoopRunning = false;
-let _ambientAnimationId = null;
-
-window.toggleAmbientBackground = function(enable) {
-    localStorage.setItem('ambient_bg_enabled', enable ? 'true' : 'false');
-    const canvas = document.getElementById('ambient-bg-canvas');
-    if (!canvas) return;
-
-    if (!enable) {
-        if (_ambientAnimationId) {
-            cancelAnimationFrame(_ambientAnimationId);
-            _ambientAnimationId = null;
-        }
-        _ambientLoopRunning = false;
-        const ctx = canvas.getContext('2d');
-        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.style.display = 'none';
-    } else {
-        canvas.style.display = 'block';
-        if (!_ambientLoopRunning) {
-            initAmbientBackground();
-        }
-    }
-};
-
-function initAmbientBackground() {
-    const canvas = document.getElementById('ambient-bg-canvas');
-    if (canvas) {
-        canvas.style.display = 'none';
-    }
-    _ambientLoopRunning = false;
-    return;
-}
-
 window.addEventListener('hashchange', router);
 window.addEventListener('DOMContentLoaded', () => {
     initApp();
     initRealtimeSync();
-    initAmbientBackground();
 });

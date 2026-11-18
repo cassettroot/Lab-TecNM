@@ -25,11 +25,6 @@
 
             <!-- Controles a la derecha del Header -->
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <button type="button" onclick="openMobileWebQrModal()" id="mobile-qr-btn" class="hidden sm:flex glass-btn px-2.5 py-2 rounded-lg text-slate-300 hover:text-white transition items-center gap-1.5 cursor-pointer text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30" title="Escanear Código QR para abrir en Celular">
-                    <i data-lucide="smartphone" class="w-4 h-4 text-sky-400"></i>
-                    <span class="hidden md:inline text-3xs font-extrabold tracking-wider text-sky-300 uppercase">Móvil QR</span>
-                </button>
-
                 <button type="button" onclick="toggleLowSpecMode()" id="low-spec-toggle-btn" class="hidden sm:flex glass-btn px-2.5 py-2 rounded-lg text-slate-300 hover:text-white transition items-center gap-1.5 cursor-pointer text-xs font-bold" title="Activar/Desactivar Modo Rendimiento">
                     <i data-lucide="zap" id="low-spec-icon" class="w-4 h-4 text-emerald-400"></i>
                     <span id="low-spec-text" class="hidden md:inline text-3xs font-extrabold tracking-wider">ECO</span>

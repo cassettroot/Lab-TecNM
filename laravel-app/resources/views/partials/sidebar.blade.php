@@ -114,14 +114,6 @@
                     </a>
                 </div>
             </div>
-
-            <!-- Acceso Rápido: Conectar Celular (Código QR) -->
-            <div class="px-1.5 pt-3 mt-2 border-t border-white/10">
-                <button type="button" onclick="openMobileWebQrModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 transition cursor-pointer" data-tooltip="Abrir en Teléfono (QR)">
-                    <i data-lucide="qr-code" class="w-4 h-4 text-sky-400 shrink-0"></i>
-                    <span class="sidebar-text truncate">Conectar Celular (QR)</span>
-                </button>
-            </div>
         </nav>
 
         <div class="p-4 border-t border-white/10 text-center text-3xs text-slate-400 font-medium sidebar-footer-text">

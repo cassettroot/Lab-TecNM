@@ -77,6 +77,23 @@ class BackupService
                 $zip->addFile($dbPath, $db);
             }
         }
+
+        $uploadsDir = DatabaseService::getStaticDir() . DIRECTORY_SEPARATOR . 'uploads';
+        foreach (['documents', 'photos', 'qrs'] as $folder) {
+            $folderPath = $uploadsDir . DIRECTORY_SEPARATOR . $folder;
+            if (!is_dir($folderPath)) {
+                continue;
+            }
+            foreach (scandir($folderPath) ?: [] as $file) {
+                if ($file === '.' || $file === '..') {
+                    continue;
+                }
+                $fullPath = $folderPath . DIRECTORY_SEPARATOR . $file;
+                if (is_file($fullPath)) {
+                    $zip->addFile($fullPath, "uploads/{$folder}/{$file}");
+                }
+            }
+        }
         $zip->close();
 
         return [true, $zipPath];

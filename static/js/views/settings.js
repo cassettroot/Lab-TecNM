@@ -2,7 +2,6 @@
 window.renderSettings = function(container) {
     const currentTheme = localStorage.getItem('app_theme') || 'itma';
     const currentInv = localStorage.getItem('inventory_id') || 'inventario';
-    const isAmbientEnabled = localStorage.getItem('ambient_bg_enabled') !== 'false';
     const activeUser = (typeof state !== 'undefined' && state.activeUser) ? state.activeUser : 'Invitado';
     const userRole = (typeof state !== 'undefined' && state.userRole) ? state.userRole : 'estudiante';
 
@@ -68,23 +67,6 @@ window.renderSettings = function(container) {
                             </button>
                         `;
                     }).join('')}
-                </div>
-
-                <!-- Configuración de Fondo Animado y Ahorro de Rendimiento -->
-                <div class="mt-6 pt-5 border-t border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center shadow-md shrink-0">
-                            <i data-lucide="sparkles" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-extrabold text-white">Efectos de Fondo Animado y Estrellas</h4>
-                            <p class="text-xs text-slate-300 font-medium">Orbes multicolor en movimiento y destellos cósmicos. Puedes desactivarlo para máxima velocidad o en equipos de bajos recursos.</p>
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="toggleAmbientFromSettings()" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs transition flex items-center gap-2 shrink-0 ${isAmbientEnabled ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-400' : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'}">
-                        <span>${isAmbientEnabled ? '✨ Efectos Activados' : '⚪ Fondo Estático (Ahorro)'}</span>
-                    </button>
                 </div>
             </div>
 
@@ -203,7 +185,7 @@ window.renderSettings = function(container) {
                         </div>
                         <div>
                             <h3 class="text-base font-extrabold text-white tracking-tight">Gestión de Respaldos y Bases de Datos</h3>
-                            <p class="text-xs text-slate-300 font-medium">Configura copias de seguridad automáticas y gestiona la integridad de las bases de datos</p>
+                            <p class="text-xs text-slate-300 font-medium">Configura copias de seguridad completas (bases de datos SQLite + fotos, PDFs y QRs) en un archivo ZIP</p>
                         </div>
                     </div>
                     
@@ -247,7 +229,7 @@ window.renderSettings = function(container) {
                             <div class="flex items-center gap-2 mt-2">
                                 <input type="file" id="backup-file" class="hidden" accept=".zip" onchange="document.getElementById('backup-filename').textContent = this.files[0]?.name || 'Ningún archivo seleccionado'">
                                 <button onclick="document.getElementById('backup-file').click()" class="flex-1 py-2.5 glass-btn text-white font-bold rounded-xl text-xs transition">Seleccionar ZIP</button>
-                                <button onclick="restoreBackup()" class="flex-1 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-black transition">Restaurar BD</button>
+                                <button onclick="restoreBackup()" class="flex-1 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-black transition">Restaurar Respaldo</button>
                             </div>
                             <p id="backup-filename" class="text-3xs text-slate-400 text-center truncate font-mono mt-1">Ningún archivo seleccionado</p>
                         </div>
@@ -602,7 +584,7 @@ window.restoreBackup = async function() {
     const fileInput = document.getElementById('backup-file');
     const file = fileInput.files[0];
     if (!file) return alert("Primero selecciona un archivo .zip para restaurar.");
-    if (!confirm(`CUIDADO: Esto sobreescribirá las bases de datos actuales con las que contenga el archivo ZIP. Perderás los datos actuales si no hiciste un respaldo reciente. ¿Deseas continuar?`)) return;
+    if (!confirm(`CUIDADO: Esto sobreescribirá las bases de datos y archivos multimedia (fotos, PDFs y QRs) actuales con los del archivo ZIP. Perderás los datos actuales si no hiciste un respaldo reciente. ¿Deseas continuar?`)) return;
     
     const formData = new FormData();
     formData.append('file', file);
@@ -620,22 +602,5 @@ window.restoreBackup = async function() {
         }
     } catch (err) {
         alert("Error al restaurar respaldo.");
-    }
-};
-
-window.toggleAmbientFromSettings = function() {
-    const current = localStorage.getItem('ambient_bg_enabled') !== 'false';
-    const next = !current;
-    if (typeof window.toggleAmbientBackground === 'function') {
-        window.toggleAmbientBackground(next);
-    } else {
-        localStorage.setItem('ambient_bg_enabled', next ? 'true' : 'false');
-    }
-    const container = document.getElementById('main-content');
-    if (container && typeof window.renderSettings === 'function') {
-        window.renderSettings(container);
-    }
-    if (typeof showToast === 'function') {
-        showToast(next ? '✨ Fondo animado activado' : '⚪ Fondo estático activado (modo ahorro)', 'info');
     }
 };

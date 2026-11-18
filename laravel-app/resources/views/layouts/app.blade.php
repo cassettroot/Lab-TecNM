@@ -73,7 +73,6 @@
     <script src="/js/components/export.js"></script>
     <script src="/js/components/auth.js"></script>
     <script src="/js/components/modal.js"></script>
-    <script src="/js/components/mobile-qr.js"></script>
     <script src="/js/views/dashboard.js"></script>
     <script src="/js/views/substances.js"></script>
     <script src="/js/views/cabinet.js"></script>

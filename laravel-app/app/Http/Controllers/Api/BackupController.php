@@ -143,12 +143,34 @@ class BackupController extends Controller
                     $restored[] = $db;
                 }
             }
+
+            $uploadsDir = DatabaseService::getStaticDir() . DIRECTORY_SEPARATOR . 'uploads';
+            $restoredUploads = 0;
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $entryName = str_replace('\\', '/', (string) $zip->getNameIndex($i));
+                if (preg_match('#^(?:static/)?uploads/(documents|photos|qrs)/([A-Za-z0-9._-]+)$#', $entryName, $m)) {
+                    $targetFolder = $uploadsDir . DIRECTORY_SEPARATOR . $m[1];
+                    if (!is_dir($targetFolder)) {
+                        @mkdir($targetFolder, 0775, true);
+                    }
+                    $content = $zip->getFromIndex($i);
+                    if ($content !== false && @file_put_contents($targetFolder . DIRECTORY_SEPARATOR . $m[2], $content) !== false) {
+                        $restoredUploads++;
+                    }
+                }
+            }
+
             $zip->close();
             @unlink($tempPath);
             DatabaseService::initDb(true);
 
+            $summary = 'Bases de datos restauradas: ' . (!empty($restored) ? implode(', ', $restored) : 'ninguna');
+            if ($restoredUploads > 0) {
+                $summary .= " · Archivos multimedia restaurados (uploads): {$restoredUploads}";
+            }
+
             return $this->jsonSuccess([
-                'message' => 'Bases de datos restauradas: ' . implode(', ', $restored) . '. Reinicia el servidor si ves comportamientos inusuales.',
+                'message' => $summary . '. Reinicia el servidor si ves comportamientos inusuales.',
             ]);
         } catch (\Throwable $e) {
             if (is_file($tempPath)) {
