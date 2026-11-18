@@ -62,14 +62,14 @@ async function renderChemicalMaterialsList(container) {
     container.innerHTML = `
         <div class="space-y-5 animate-fade-in">
             <!-- Encabezado Técnico Limpio Adaptado al Espacio -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 glass-card p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 glass-card p-4 sm:p-5">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <div class="w-11 h-11 rounded-lg ${meta.iconBox} flex items-center justify-center shrink-0">
                         <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="text-xl sm:text-2xl font-black tracking-tight">${meta.title}</h1>
+                            <h1 class="text-lg sm:text-2xl font-black tracking-tight">${meta.title}</h1>
                             <span class="text-3xs font-black uppercase tracking-widest border px-2.5 py-0.5 rounded-md ${meta.accentBg} ${meta.accentText}">${meta.badge}</span>
                         </div>
                         <p class="text-xs font-medium mt-0.5 text-slate-400">${meta.subtitle}</p>
@@ -77,30 +77,30 @@ async function renderChemicalMaterialsList(container) {
                 </div>
 
                 <!-- Tarjetas Métricas Tabulares -->
-                <div class="grid grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
-                    <div class="glass-metric px-4 py-2.5 text-center min-w-[92px]">
-                        <span class="text-3xs font-black text-slate-400 uppercase tracking-wider block">Total Items</span>
+                <div class="grid grid-cols-3 gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
+                    <div class="glass-metric px-2 sm:px-4 py-2.5 text-center min-w-0 overflow-hidden">
+                        <span class="text-[9px] sm:text-3xs font-black text-slate-400 uppercase tracking-tight sm:tracking-wider truncate block">Total Items</span>
                         <span id="stat-total-chem" class="text-lg font-black tabular-nums ${meta.accentText}">...</span>
                     </div>
-                    <div class="glass-metric px-4 py-2.5 text-center min-w-[92px]">
-                        <span class="text-3xs font-black text-slate-400 uppercase tracking-wider block">Óptimo Estado</span>
+                    <div class="glass-metric px-2 sm:px-4 py-2.5 text-center min-w-0 overflow-hidden">
+                        <span class="text-[9px] sm:text-3xs font-black text-slate-400 uppercase tracking-tight sm:tracking-wider truncate block">Óptimo Estado</span>
                         <span id="stat-good-chem" class="text-lg font-black tabular-nums text-emerald-400">...</span>
                     </div>
-                    <div class="glass-metric px-4 py-2.5 text-center min-w-[92px]">
-                        <span class="text-3xs font-black text-slate-400 uppercase tracking-wider block">Mantenimiento</span>
+                    <div class="glass-metric px-2 sm:px-4 py-2.5 text-center min-w-0 overflow-hidden">
+                        <span class="text-[9px] sm:text-3xs font-black text-slate-400 uppercase tracking-tight sm:tracking-wider truncate block">Mantenimiento</span>
                         <span id="stat-bad-chem" class="text-lg font-black tabular-nums text-rose-400">...</span>
                     </div>
                 </div>
             </div>
 
             <!-- Barra de Filtros, Búsqueda y Acciones -->
-            <div class="space-y-3 no-print flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between glass-toolbar p-3.5">
+            <div class="no-print flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between glass-toolbar p-3.5">
                 <div class="flex flex-wrap items-center gap-2.5 flex-1">
                     <div class="relative w-full sm:w-72 md:w-80">
                         <input id="search-materials" type="text" placeholder="Buscar por ID, nombre, inventario, serie, SEP..." class="w-full glass-input pl-9 pr-4 py-2 text-xs sm:text-sm font-medium">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
                     </div>
-                    <select id="filter-status" class="glass-input px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
+                    <select id="filter-status" class="glass-input flex-1 min-w-[135px] sm:flex-initial px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
                         <option value="">Todos los estados</option>
                         <option value="Buenas Condiciones">Buenas Condiciones</option>
                         <option value="Nuevo">Nuevo</option>
@@ -109,7 +109,7 @@ async function renderChemicalMaterialsList(container) {
                         <option value="Dañado">Dañado</option>
                         <option value="Roto">Roto / Incompleto</option>
                     </select>
-                    <select id="sort-materials" class="glass-input px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
+                    <select id="sort-materials" class="glass-input flex-1 min-w-[135px] sm:flex-initial px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
                         <option value="id_desc" selected>Más Recientes Primero</option>
                         <option value="id_asc">ID (Menor a Mayor)</option>
                         <option value="name_asc">Nombre (A - Z)</option>
@@ -120,7 +120,7 @@ async function renderChemicalMaterialsList(container) {
                     </select>
                 </div>
 
-                <div class="flex items-center gap-2 justify-end flex-wrap">
+                <div class="flex items-center gap-2 justify-between sm:justify-end flex-wrap w-full xl:w-auto">
                     <div class="flex items-center glass-pill p-1 shrink-0">
                         <button id="view-btn-table" class="p-1.5 rounded-md bg-brand-600 text-white transition cursor-pointer" title="Vista de Tabla">
                             <i data-lucide="list" class="w-4 h-4"></i>

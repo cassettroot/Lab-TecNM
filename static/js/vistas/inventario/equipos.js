@@ -11,7 +11,7 @@ async function renderEquiposList(container) {
                         <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
                         <input type="text" id="search-input" placeholder="Buscar por ID, nombre, inventario, serie..." class="w-full glass-input pl-9 pr-4 py-2 text-xs sm:text-sm font-semibold">
                     </div>
-                    <select id="sort-equipos" class="glass-input px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
+                    <select id="sort-equipos" class="glass-input w-full sm:w-auto px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
                         <option value="id_asc">Orden: ID (Menor a Mayor)</option>
                         <option value="id_desc">Orden: ID (Mayor a Menor)</option>
                         <option value="name_asc">Orden: Nombre (A - Z)</option>
@@ -21,7 +21,7 @@ async function renderEquiposList(container) {
                     </select>
                 </div>
                 ${(state.isLoggedIn && state.userActive === 1 && (state.userRole === 'admin' || state.userRole === 'jefe' || state.userRole === 'responsable')) ? `
-                    <button onclick="openEquipoModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <button onclick="openEquipoModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>${isOffice ? 'Registrar Bien' : 'Registrar Bien / Equipo'}</span>
                     </button>
