@@ -16,6 +16,10 @@ Cada elemento puede incluir fotografia, codigo QR unico, PDF asociado y enlaces 
 
 ```
 run_laravel.bat               Arranque rapido en Windows con Laravel
+database/                     Bases de datos SQLite por espacio
+  inventario.db               Base de datos principal (Química + usuarios/dispositivos)
+  oficina.db                  Base de datos de Oficina
+  sistemas.db                 Base de datos de Sistemas
 laravel-app/
   artisan                     CLI (`serve`, `migrate`, `db:optimize`, `health`, `route:list`, `view:clear`)
   composer.json               Manifiesto del proyecto Laravel
@@ -27,17 +31,29 @@ laravel-app/
   routes/
     api.php                   Endpoints REST `/api/*` (incluye `/api/health`)
     web.php                   Rutas web Blade (`/` y `/waiting_room.html`)
-  resources/views/            Unica fuente de verdad HTML en Blade (`layouts/app`, `partials/*`, `waiting-room`)
+  resources/views/            Vistas HTML en Blade (`layouts/app`, `parciales/*`, `sala-espera`)
   app/
     Http/Middleware/          Seguridad de red local, verificación de `X-App-Token`, CSP y CORS
-    Http/Controllers/Api/     Controladores REST (Auth, Substances, Loans, Tools, etc.)
-    Services/                 DatabaseService (pool PDO + WAL + índices), InventoryRepository,
-                              FileUploadService, RateLimiterService, ChangeRequestService,
-                              HistoryLogger, QrService, BackupService, XlsxWriter
-static/                       Assets SPA compartidos (JS modular en `js/components/shell.js`, `styles.css`, `vendor/`, `uploads/`)
-inventario.db                 Base de datos SQLite principal (Química + usuarios/dispositivos)
-oficina.db                    Base de datos SQLite de Oficina
-sistemas.db                   Base de datos SQLite de Sistemas
+    Http/Controllers/Api/     Controladores REST organizados por sección:
+      Inventario/             SustanciaController, MaterialQuimicoController, MaterialDidacticoController,
+                              EquipoController, ChequeoInventarioController
+      Operaciones/            PrestamoController, HistorialController, ConsultaController, SolicitudCambioController
+      Sistema/                AutenticacionController, RespaldoController, HerramientasController
+    Services/                 DatabaseService, InventoryRepository, FileUploadService,
+                              RateLimiterService, ChangeRequestService, HistoryLogger,
+                              QrService, BackupService, XlsxWriter
+static/                       Assets SPA organizados en español por sección:
+  css/estilos.css             Sistema de diseño (Obsidian / Cleanroom + paletas por espacio)
+  js/nucleo/                  estado.js, utilidades.js, principal.js (enrutador y sync)
+  js/componentes/             interfaz.js, autenticacion.js, modales.js, camara.js, escaner-qr.js, exportar.js
+  js/vistas/
+    panel/                    panel.js
+    inventario/               sustancias.js, almacen.js, materiales.js, didacticos.js,
+                              equipos.js, detalle.js, chequeo-inventario.js
+    operaciones/              escanear-qr.js, prestamos.js, historial.js, etiquetas-sga.js
+    sistema/                  notificaciones.js, configuracion.js, usuarios.js, cuenta.js, respaldos.js
+  js/consulta/                Centro de Consulta (`datos/*`, `secciones.js`, `principal.js`)
+  fonts/, img/, vendor/, uploads/
 ```
 
 ### Seguridad, Escalabilidad y Mantenimiento

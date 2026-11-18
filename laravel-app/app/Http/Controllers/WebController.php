@@ -13,6 +13,6 @@ class WebController extends Controller
 
     public function waitingRoom(): Response
     {
-        return view('waiting-room');
+        return view('sala-espera');
     }
 }

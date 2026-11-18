@@ -29,7 +29,10 @@ class DatabaseService
 
     public static function getBaseDir(): string
     {
-        $dir = (string) config('app.data_dir', dirname(__DIR__, 3));
+        $rootDir = dirname(__DIR__, 3);
+        $defaultDir = $rootDir . DIRECTORY_SEPARATOR . 'database';
+        $fallback = (is_dir($defaultDir) || !is_file($rootDir . DIRECTORY_SEPARATOR . 'inventario.db')) ? $defaultDir : $rootDir;
+        $dir = (string) config('app.data_dir', $fallback);
         if (!preg_match('/^(?:[A-Za-z]:[\\\\\\/]|\\/)/', $dir)) {
             $resolved = realpath(base_path($dir));
             if ($resolved !== false) {
@@ -41,7 +44,7 @@ class DatabaseService
 
     public static function getStaticDir(): string
     {
-        $dir = (string) config('app.static_dir', self::getBaseDir() . DIRECTORY_SEPARATOR . 'static');
+        $dir = (string) config('app.static_dir', dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'static');
         if (!preg_match('/^(?:[A-Za-z]:[\\\\\\/]|\\/)/', $dir)) {
             $resolved = realpath(base_path($dir));
             if ($resolved !== false) {

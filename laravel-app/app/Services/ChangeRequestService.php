@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Http\Controllers\Api\ConsultaController;
+use App\Http\Controllers\Api\Operaciones\ConsultaController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use PDO;

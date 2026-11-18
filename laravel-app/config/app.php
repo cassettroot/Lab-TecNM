@@ -9,7 +9,7 @@ return [
     'locale' => 'es',
     'fallback_locale' => 'en',
     'cipher_key' => env('APP_CIPHER_KEY', 'itma2-super-secret-key-laboratorio'),
-    'data_dir' => env('LABKEEP_DATA_DIR', dirname(__DIR__, 2)),
+    'data_dir' => env('LABKEEP_DATA_DIR', dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'database'),
     'static_dir' => env('LABKEEP_STATIC_DIR', dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'static'),
     'session_lifetime_minutes' => (int) env('SESSION_LIFETIME', 480),
     'cors_extra_origins' => env('CORS_EXTRA_ORIGINS', ''),

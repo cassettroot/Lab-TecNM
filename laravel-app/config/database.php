@@ -1,8 +1,9 @@
 <?php
 
-$dataDir = env('LABKEEP_DATA_DIR', dirname(__DIR__, 2));
+$defaultDataDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'database';
+$dataDir = env('LABKEEP_DATA_DIR', $defaultDataDir);
 if (!preg_match('/^(?:[A-Za-z]:[\\\\\\/]|\\/)/', $dataDir)) {
-    $dataDir = realpath(dirname(__DIR__) . DIRECTORY_SEPARATOR . $dataDir) ?: dirname(__DIR__, 2);
+    $dataDir = realpath(dirname(__DIR__) . DIRECTORY_SEPARATOR . $dataDir) ?: $defaultDataDir;
 }
 
 return [

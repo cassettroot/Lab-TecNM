@@ -59,7 +59,7 @@ class LabKeepSecurityMiddleware
     {
         $path = $request->getPathInfo();
 
-        if (str_starts_with($path, '/static/') || str_starts_with($path, '/js/') || str_starts_with($path, '/vendor/') || str_starts_with($path, '/fonts/') || str_starts_with($path, '/img/') || $path === '/styles.css' || $path === '/favicon.ico') {
+        if (str_starts_with($path, '/static/') || str_starts_with($path, '/js/') || str_starts_with($path, '/css/') || str_starts_with($path, '/vendor/') || str_starts_with($path, '/fonts/') || str_starts_with($path, '/img/') || $path === '/styles.css' || $path === '/favicon.ico') {
             return null;
         }
 
@@ -119,7 +119,7 @@ class LabKeepSecurityMiddleware
                 $pdo->prepare('INSERT INTO device_approvals (device_token, alias, status) VALUES (?, ?, ?)')->execute([$newToken, $alias, 'PENDING']);
             } catch (\Throwable) {
             }
-            $resp = view('waiting-room');
+            $resp = view('sala-espera');
             return $resp->cookie('device_token', $newToken, 60 * 24 * 365, '/', null, false, true);
         }
 
@@ -137,7 +137,7 @@ class LabKeepSecurityMiddleware
                 $pdo->prepare('INSERT INTO device_approvals (device_token, alias, status) VALUES (?, ?, ?)')->execute([$deviceToken, $alias, 'PENDING']);
             } catch (\Throwable) {
             }
-            return view('waiting-room');
+            return view('sala-espera');
         }
 
         if ($row['status'] === 'APPROVED') {
@@ -153,7 +153,7 @@ class LabKeepSecurityMiddleware
         if (str_starts_with($path, '/api/')) {
             return response()->json(['error' => 'Dispositivo en sala de espera'], 403);
         }
-        return view('waiting-room');
+        return view('sala-espera');
     }
 
     private function checkAuth(Request $request): ?Response

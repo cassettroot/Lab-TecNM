@@ -21,13 +21,14 @@ if (str_starts_with($uri, '/static/')) {
     $candidatePath = $staticDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
 } elseif (
     str_starts_with($uri, '/js/') ||
+    str_starts_with($uri, '/css/') ||
     str_starts_with($uri, '/vendor/') ||
     str_starts_with($uri, '/fonts/') ||
     str_starts_with($uri, '/img/') ||
     str_starts_with($uri, '/uploads/') ||
     in_array($uri, ['/styles.css', '/favicon.ico'], true)
 ) {
-    $rel = ltrim($uri, '/');
+    $rel = $uri === '/styles.css' ? 'css/estilos.css' : ($uri === '/css/styles.css' ? 'css/estilos.css' : ltrim($uri, '/'));
     $candidatePath = $staticDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
 }
 

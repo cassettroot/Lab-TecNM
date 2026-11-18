@@ -6,9 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>LabKeep - Inventario de Laboratorio ITMA II</title>
 
-    <!-- Tailwind CSS (Local Offline) + Shell Modular -->
+    <!-- Tailwind CSS (Local Offline) + Interfaz Modular -->
     <script src="/vendor/tailwindcss.js"></script>
-    <script src="/js/components/shell.js"></script>
+    <script src="/js/componentes/interfaz.js"></script>
 
     <!-- Librerías Locales Offline -->
     <script src="/vendor/lucide.min.js"></script>
@@ -20,16 +20,16 @@
 
     <!-- Fuentes y Sistema de Diseño Técnico Limpio -->
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body class="h-screen flex overflow-hidden relative">
 
     <div id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()" aria-hidden="true"></div>
 
-    @include('partials.sidebar')
+    @include('parciales.barra-lateral')
 
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-        @include('partials.header')
+        @include('parciales.encabezado')
 
         <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
             @yield('content')
@@ -63,43 +63,56 @@
         </button>
     </nav>
 
-    @include('partials.modals')
+    @include('parciales.modales')
 
-    <!-- Módulos JS de la aplicación SPA -->
-    <script src="/js/state.js"></script>
-    <script src="/js/utils.js"></script>
-    <script src="/js/components/camera.js"></script>
-    <script src="/js/components/qr-scanner.js"></script>
-    <script src="/js/components/export.js"></script>
-    <script src="/js/components/auth.js"></script>
-    <script src="/js/components/modal.js"></script>
-    <script src="/js/views/dashboard.js"></script>
-    <script src="/js/views/substances.js"></script>
-    <script src="/js/views/cabinet.js"></script>
-    <script src="/js/views/chem-materials.js"></script>
-    <script src="/js/views/didactic-materials.js"></script>
-    <script src="/js/views/equipos.js"></script>
-    <script src="/js/views/detail.js"></script>
-    <script src="/js/views/history.js"></script>
-    <script src="/js/views/scan-qr.js"></script>
-    <script src="/js/views/inventory-check.js"></script>
-    <script src="/js/views/backup.js"></script>
-    <script src="/js/views/users.js"></script>
-    <script src="/js/views/account.js"></script>
-    <script src="/js/views/notifications.js"></script>
-    <script src="/js/views/loans.js"></script>
-    <script src="/js/views/settings.js"></script>
-    <script src="/js/consulta/data/ghs.js"></script>
-    <script src="/js/consulta/data/nfpa.js"></script>
-    <script src="/js/consulta/data/lab-materials.js"></script>
-    <script src="/js/consulta/data/ppe.js"></script>
-    <script src="/js/consulta/data/compatibility.js"></script>
-    <script src="/js/consulta/data/first-aid.js"></script>
-    <script src="/js/consulta/data/safety-signs.js"></script>
-    <script src="/js/consulta/data/glossary.js"></script>
-    <script src="/js/consulta/sections.js"></script>
-    <script src="/js/consulta/main.js"></script>
-    <script src="/js/views/sga-labels.js"></script>
-    <script src="/js/main.js"></script>
+    <!-- Módulos JS de la aplicación SPA organizados por sección -->
+    <!-- Núcleo -->
+    <script src="/js/nucleo/estado.js"></script>
+    <script src="/js/nucleo/utilidades.js"></script>
+
+    <!-- Componentes compartidos -->
+    <script src="/js/componentes/camara.js"></script>
+    <script src="/js/componentes/escaner-qr.js"></script>
+    <script src="/js/componentes/exportar.js"></script>
+    <script src="/js/componentes/autenticacion.js"></script>
+    <script src="/js/componentes/modales.js"></script>
+
+    <!-- Panel principal -->
+    <script src="/js/vistas/panel/panel.js"></script>
+
+    <!-- Inventario y Almacén -->
+    <script src="/js/vistas/inventario/sustancias.js"></script>
+    <script src="/js/vistas/inventario/almacen.js"></script>
+    <script src="/js/vistas/inventario/materiales.js"></script>
+    <script src="/js/vistas/inventario/didacticos.js"></script>
+    <script src="/js/vistas/inventario/equipos.js"></script>
+    <script src="/js/vistas/inventario/detalle.js"></script>
+    <script src="/js/vistas/inventario/chequeo-inventario.js"></script>
+
+    <!-- Operaciones y Control -->
+    <script src="/js/vistas/operaciones/escanear-qr.js"></script>
+    <script src="/js/vistas/operaciones/prestamos.js"></script>
+    <script src="/js/vistas/operaciones/historial.js"></script>
+    <script src="/js/vistas/operaciones/etiquetas-sga.js"></script>
+    <script src="/js/consulta/datos/sga.js"></script>
+    <script src="/js/consulta/datos/nfpa.js"></script>
+    <script src="/js/consulta/datos/materiales-laboratorio.js"></script>
+    <script src="/js/consulta/datos/epp.js"></script>
+    <script src="/js/consulta/datos/compatibilidad.js"></script>
+    <script src="/js/consulta/datos/primeros-auxilios.js"></script>
+    <script src="/js/consulta/datos/senaletica.js"></script>
+    <script src="/js/consulta/datos/glosario.js"></script>
+    <script src="/js/consulta/secciones.js"></script>
+    <script src="/js/consulta/principal.js"></script>
+
+    <!-- Sistema y Ajustes -->
+    <script src="/js/vistas/sistema/notificaciones.js"></script>
+    <script src="/js/vistas/sistema/configuracion.js"></script>
+    <script src="/js/vistas/sistema/usuarios.js"></script>
+    <script src="/js/vistas/sistema/cuenta.js"></script>
+    <script src="/js/vistas/sistema/respaldos.js"></script>
+
+    <!-- Enrutador e inicialización -->
+    <script src="/js/nucleo/principal.js"></script>
 </body>
 </html>
