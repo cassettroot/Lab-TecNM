@@ -373,7 +373,21 @@ namespace Illuminate\Http {
 
         public function ip(): string
         {
-            return (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+            $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+            $proxySecret = (string) (getenv('LABKEEP_TRUSTED_PROXY_SECRET') ?: '');
+            if ($proxySecret !== '' && in_array($remote, ['127.0.0.1', '::1'], true)) {
+                $headerSecret = (string) ($_SERVER['HTTP_X_LABKEEP_PROXY_SECRET'] ?? '');
+                if ($headerSecret !== '' && hash_equals($proxySecret, $headerSecret)) {
+                    $forwarded = trim((string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+                    if ($forwarded !== '') {
+                        $clientIp = trim(explode(',', $forwarded)[0]);
+                        if (filter_var($clientIp, FILTER_VALIDATE_IP) !== false) {
+                            return $clientIp;
+                        }
+                    }
+                }
+            }
+            return $remote;
         }
 
         public function getHttpHost(): string

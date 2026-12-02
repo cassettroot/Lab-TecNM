@@ -16,6 +16,9 @@ Cada elemento puede incluir fotografia, codigo QR unico, PDF asociado y enlaces 
 
 ```
 run_laravel.bat               Arranque rapido en Windows con Laravel
+run_labkeep_linux.sh          Ejecutable para Debian, Linux Mint y Ubuntu (con soporte de camara)
+scripts/linux/https_proxy.py  Proxy HTTPS local para habilitar camara/QR en red Wi-Fi desde Linux
+docs/EJECUTABLE_LINUX.md      Documentacion detallada de instalacion, camara y ejecucion en Linux
 database/                     Bases de datos SQLite por espacio
   inventario.db               Base de datos principal (Química + usuarios/dispositivos)
   oficina.db                  Base de datos de Oficina
@@ -80,7 +83,17 @@ static/                       Assets SPA organizados en español por sección:
 #### Opcion 1: Windows (doble clic)
 Ejecutar `run_laravel.bat`. Detecta `.php\php.exe` o `php` del sistema e inicia el servidor Laravel en `http://127.0.0.1:5000`.
 
-#### Opcion 2: Terminal y Comandos de Servidor
+#### Opcion 2: Linux (Debian, Linux Mint y Ubuntu con acceso a camara)
+```bash
+chmod +x run_labkeep_linux.sh scripts/linux/https_proxy.py
+./run_labkeep_linux.sh --install-deps      # Solo la primera vez (PHP + permisos de camara)
+./run_labkeep_linux.sh --install-desktop   # Opcional: crea acceso directo en Escritorio y Menu
+./run_labkeep_linux.sh                     # Inicia LabKeep con camara en http://localhost:5000
+./run_labkeep_linux.sh --https             # Habilita ademas HTTPS (5443) para camara en celulares Wi-Fi
+```
+Consulta la guia completa de funcionamiento, permisos de camara (grupo `video`, Snap/Flatpak) y opciones en `docs/EJECUTABLE_LINUX.md`.
+
+#### Opcion 3: Terminal y Comandos de Servidor
 ```bash
 # Iniciar servidor
 .\.php\php.exe laravel-app\artisan serve --host=0.0.0.0 --port=5000
